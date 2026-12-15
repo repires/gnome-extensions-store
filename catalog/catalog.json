@@ -27,7 +27,7 @@
       "paperwm@paperwm.github.com",
       "tiling-assistant@leleat-on-github",
       "rounded-window-corners@fxgn",
-      "coverflowalttab@palatis.blogspot.com"
+      "CoverflowAltTab@palatis.blogspot.com"
     ]},
     {"id": "panel", "title": "Panel and Desktop", "style": "grid", "uuids": [
       "dash-to-panel@jderose9.github.com",
