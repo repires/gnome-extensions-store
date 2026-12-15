@@ -68,6 +68,29 @@ checks, packs it the way `gnome-extensions pack` does (with fixed timestamps, so
 same commit always gives the same zip and checksum), copies the screenshots and
 fills in `download` and `sha256`.
 
+### Building from source
+
+Some extensions only become an installable extension after a build step, for
+example TypeScript that compiles to JavaScript, or a meson install. Their entry
+adds a `build` recipe:
+
+```json
+"build": {
+  "image": "docker.io/library/node:22-bookworm",
+  "commands": ["npm install -g typescript@5.8.3", "make compile"],
+  "output": "_build"
+}
+```
+
+The publish workflow clones the pinned commit, runs the commands with `bash` in a
+throwaway container of that image with only the source folder mounted (no tokens or
+secrets), packs the `output` folder and runs the same automatic checks as any other
+release on what was built. A reviewer reads the recipe along with the code at the
+pinned commit, because the commands run during the build. Built entries show
+`"built_from_source": true` in `index.json`. Their zips aren't guaranteed to be
+byte-for-byte the same from one build to the next, so leave `sha256` out of their
+releases.
+
 Section order and titles live in `catalog/catalog.json`. A section may name
 extensions.gnome.org extensions by uuid. The publish workflow runs
 `tools/catalog.py ego-snapshot` once a day, and `build --ego-snapshot` copies the
