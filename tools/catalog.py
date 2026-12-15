@@ -129,7 +129,9 @@ def build_at(repo: str, commit: str, build: dict):
         raise CatalogToolError("Use an https link to the repository.")
     work = Path(tempfile.mkdtemp(prefix="extstore-build-"))
     tree = work / "src"
-    git = ["git", "-c", "core.symlinks=false", "-c",
+    # Symlinks stay as the project has them, since builds rely on them; any
+    # left in the output are removed before this machine reads it.
+    git = ["git", "-c",
            "protocol.file.allow=" + ("always" if os.environ.get("EXTSTORE_ALLOW_FILE_GIT") == "1" else "never")]
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
     try:
@@ -146,6 +148,11 @@ def build_at(repo: str, commit: str, build: dict):
         out = (tree / out_rel).resolve() if out_rel else None
         if out is None or tree.resolve() not in out.parents or not out.is_dir():
             raise CatalogToolError(f"The build didn't produce the folder {out_rel or '(none given)'}.")
+        for dirpath, dirnames, filenames in os.walk(out):
+            for n in dirnames + filenames:
+                if os.path.islink(os.path.join(dirpath, n)):
+                    os.unlink(os.path.join(dirpath, n))
+            dirnames[:] = [d for d in dirnames if os.path.isdir(os.path.join(dirpath, d))]
         root = installer.find_extension_root(out)
         zip_path = work / "built.shell-extension.zip"
         installer.pack_dir(root, zip_path)

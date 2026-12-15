@@ -260,7 +260,9 @@ def check_tree(root: Path) -> Report:
                 for ln in _lines_matching(src, re.escape(mod)):
                     add(ERROR, "shell-in-prefs", f"{mod} isn't available in the preferences window.", name, ln)
 
-        if modern:
+        # A separate gjs program may be a classic script, where imports is the
+        # only way in; the rule is GNOME Shell's loader's, not gjs's.
+        if modern and not is_standalone:
             for pat in LEGACY:
                 for ln in _lines_matching(src, pat):
                     add(ERROR, "legacy-imports", "GNOME 45+ extensions must use ES module imports, not the "

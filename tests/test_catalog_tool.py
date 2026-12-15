@@ -105,7 +105,8 @@ class TestCatalogTool(Env):
             "build": {"image": "docker.io/library/debian:trixie", "output": "_build",
                       "commands": ["cp -r src _build",
                                    "printf '#!/usr/bin/env gjs\\nprint(1);\\n' > _build/helper.js",
-                                   "chmod 755 _build/helper.js"]},
+                                   "chmod 755 _build/helper.js",
+                                   "ln -s /etc/hostname _build/outside.txt"]},
             "review": {"status": "reviewed", "by": "someone", "date": "2026-12-15"},
             "releases": [{"version": "1", "commit": commit}]}
         (cat / "extensions" / "hello@extstore.example.json").write_text(json.dumps(entry))
@@ -121,6 +122,7 @@ class TestCatalogTool(Env):
         # The separate program keeps its exec bit; everything else doesn't get one.
         self.assertEqual(modes["helper.js"], 0o755)
         self.assertEqual(modes["metadata.json"], 0o644)
+        self.assertNotIn("outside.txt", modes)
         from extstore import installer
         insp = installer.inspect_zip(zpath)
         dest = self.tmp / "installed"
