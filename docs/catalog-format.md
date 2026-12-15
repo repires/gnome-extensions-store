@@ -91,6 +91,20 @@ pinned commit, because the commands run during the build. Built entries show
 byte-for-byte the same from one build to the next, so leave `sha256` out of their
 releases.
 
+### Accepted findings
+
+A few automatic checks are about GNOME's packaging conventions rather than safety:
+`legacy-imports`, `gtk-in-shell` and `shell-in-prefs`. After reading the code, a
+reviewer may accept one of those for a single extension by giving a reason:
+
+```json
+"review": {"status": "reviewed", "by": "…", "date": "…",
+           "accepted": {"gtk-in-shell": "Imports Gdk only for Gdk.RGBA color parsing"}}
+```
+
+Every other error still stops the build, and the reasons are published with the
+listing.
+
 Section order and titles live in `catalog/catalog.json`. A section may name
 extensions.gnome.org extensions by uuid. The publish workflow runs
 `tools/catalog.py ego-snapshot` once a day, and `build --ego-snapshot` copies the

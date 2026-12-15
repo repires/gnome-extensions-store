@@ -138,6 +138,14 @@ class TestCatalogTool(Env):
         with self.assertRaises(tool.CatalogToolError):
             tool.build_at(f"file://{repo}", commit, {"commands": ["true"], "output": "src"})
 
+    def test_reviewer_can_accept_packaging_rules_only(self):
+        from extstore import review as rv
+        rep = rv.Report([rv.Finding(rv.ERROR, "legacy-imports", "x"), rv.Finding(rv.ERROR, "eval", "y")], {})
+        self.assertEqual([f.code for f in tool._blocking(rep, {})], ["legacy-imports", "eval"])
+        accepted = {"accepted": {"legacy-imports": "read it", "eval": "trust me"}}
+        self.assertEqual([f.code for f in tool._blocking(rep, accepted)], ["eval"])
+        self.assertEqual(len(tool._blocking(rep, {"accepted": {"legacy-imports": " "}})), 2)
+
     def test_rejects_short_commit(self):
         with self.assertRaises(tool.CatalogToolError):
             tool.fetch_at("https://example.org/x.git", "abc123")

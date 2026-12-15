@@ -327,6 +327,17 @@ def _mirror_image(url: str, dest_dir: Path, stem: str) -> str:
     return name
 
 
+# Rules about GNOME's packaging conventions rather than safety. A reviewer may
+# accept these for one extension, with a reason, after reading the code.
+WAIVABLE = {"legacy-imports", "gtk-in-shell", "shell-in-prefs"}
+
+
+def _blocking(rep, review_info: dict) -> list:
+    accepted = review_info.get("accepted") or {}
+    ok = {c for c, why in accepted.items() if c in WAIVABLE and str(why).strip()}
+    return [f for f in rep.errors if f.code not in ok]
+
+
 def cmd_build(a) -> int:
     base = a.base_url.rstrip("/") + "/"
     out = Path(a.out)
@@ -366,8 +377,11 @@ def cmd_build(a) -> int:
                 else:
                     fetched, rep = fetch_at(src.get("git", ""), r.get("commit", ""), src.get("subdir", ""))
                 try:
-                    if not rep.passed:
+                    blocking = _blocking(rep, e.get("review") or {})
+                    if blocking:
                         raise CatalogToolError(f"{uuid} {r.get('version')}: checks failed\n{rep.to_markdown()}")
+                    if not rep.passed:
+                        print(f"{uuid} {r.get('version')}: accepted by the reviewer\n{rep.to_markdown()}")
                     insp = installer.inspect_zip(fetched.zip_path)
                     if insp.uuid != uuid:
                         raise CatalogToolError(f"{uuid}: the code at {r['commit']} is {insp.uuid}")

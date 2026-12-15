@@ -33,7 +33,11 @@
     "status": "reviewed",
     "by": "Claude for hanthor",
     "date": "2026-12-15",
-    "notes": "Pinned commit and build recipe read in a static skim; the build runs in a throwaway container on GitHub."
+    "notes": "Pinned commit and build recipe read in a static skim; the build runs in a throwaway container on GitHub.",
+    "accepted": {
+      "legacy-imports": "Uses imports.byteArray and imports.gi.Mtk, which GNOME Shell 45 to 50 still provide; no imports.ui or imports.misc.",
+      "gtk-in-shell": "Imports Gdk only for Gdk.RGBA color parsing and key names, as the Pop!_OS, Ubuntu and Fedora packages of Pop Shell do."
+    }
   },
   "releases": [
     {
