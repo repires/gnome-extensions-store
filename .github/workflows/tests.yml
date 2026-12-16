@@ -14,7 +14,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.15"
       - name: Install validators
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends desktop-file-utils appstream libglib2.0-bin
       - name: Unit tests
@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.15"
       - name: Copy the extensions.gnome.org listings
         run: python tools/catalog.py ego-snapshot --out ego-snapshot.json
       - name: Build the catalog with them
@@ -67,7 +67,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.15"
       - name: Read Tuna Desktop's first-party extensions
         run: python tools/catalog.py tuna-snapshot --out tuna-snapshot.json
       - name: Build the catalog with them
