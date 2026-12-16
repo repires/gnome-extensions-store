@@ -23,7 +23,7 @@ jobs:
       ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Check the submitted code
